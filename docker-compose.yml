@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: 123asd
+      POSTGRES_USER: root
+      POSTGRES_DB: postgres
+    ports:
+      - '5432:5432'
+    networks:
+      - shared-network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U root -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  pgweb:
+    image: sosedoff/pgweb
+    restart: unless-stopped
+    ports:
+      - '8888:8081'
+    environment:
+      DATABASE_URL: postgres://root:123asd@database:5432/postgres?sslmode=disable
+    networks:
+      - shared-network
+    depends_on:
+      - database
+
+volumes:
+  postgres_data:
+
+networks:
+  shared-network:
+    driver: bridge
+
+
