@@ -1,0 +1,27 @@
+version: '3'
+
+services:
+  registry:
+    image: registry:2
+    container_name: registry
+    ports:
+      - '5000:5000'
+    volumes:
+      - ./data:/var/lib/registry
+    environment:
+      - REGISTRY_STORAGE_DELETE_ENABLED=true
+    restart: unless-stopped
+
+  ui:
+    image: joxit/docker-registry-ui:latest
+    container_name: registry-ui
+    ports:
+      - '9090:80'
+    environment:
+      - REGISTRY_TITLE=Registry Local
+      - REGISTRY_URL=http://registry:5000
+      - SINGLE_REGISTRY=true
+      - DELETE_IMAGES=true
+    depends_on:
+      - registry
+    restart: unless-stopped
